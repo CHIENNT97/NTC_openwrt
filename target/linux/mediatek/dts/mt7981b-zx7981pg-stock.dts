@@ -12,7 +12,7 @@
 
 / {
 	model = "5G_CPE_ZX7981PG";
-	compatible = "cmcc,rax3000m-stock", "mediatek,mt7981";
+	compatible = "5g,cpe,V2", "mediatek,mt7981";
 
 	aliases {
 		label-mac-device = &wan;
