@@ -112,6 +112,7 @@ platform_do_upgrade() {
 	ruijie,rg-x60-new-ubootmod|\
 	tplink,tl-xtr8488|\
 	tplink,wma301-ubootmod|\
+	viettel,nr3053|\
 	wirelesstag,zx7981pd-ubootmod|\
 	zyxel,ex5601-t0-ubootmod)
 		fit_do_upgrade "$1"
@@ -223,6 +224,7 @@ platform_check_image() {
 	[ "$#" -gt 1 ] && return 1
 
 	case "$board" in
+	viettel,nr3053|\
 	bananapi,bpi-r3|\
 	bananapi,bpi-r3-mini|\
 	bananapi,bpi-r4|\

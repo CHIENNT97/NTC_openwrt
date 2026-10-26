@@ -2,3 +2,6 @@ src-git packages https://github.com/immortalwrt/packages.git;openwrt-24.10
 src-git luci https://github.com/immortalwrt/luci.git;openwrt-24.10
 src-git routing https://github.com/openwrt/routing.git;openwrt-24.10
 src-git telephony https://github.com/openwrt/telephony.git;openwrt-24.10
+src-git modem https://github.com/fildunsky/luci-app-5gmodem.git
+src-git ad https://github.com/CHIENNT97/ad.git
+src-git openwrt https://github.com/CHIENNT97/theme.git

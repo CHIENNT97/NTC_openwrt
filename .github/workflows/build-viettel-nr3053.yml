@@ -1,0 +1,103 @@
+name: Build Viettel NR3053 Firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tạo GitHub Release chứa file firmware (true/false)'
+        required: false
+        default: 'true'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout mã nguồn repo
+        uses: actions/checkout@v4
+
+      - name: Giải phóng dung lượng ổ đĩa runner
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Cài đặt các gói phụ thuộc để build OpenWrt
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+            bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib \
+            git gperf haveged help2man intltool libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev \
+            libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libreadline-dev libssl-dev libtool lrzsz \
+            mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply \
+            python3-docutils qemu-utils rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl \
+            unzip vim wget xmlto xxd zlib1g-dev u-boot-tools
+
+      - name: Cập nhật & cài đặt Feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Áp dụng file .config
+        run: |
+          [ -f defconfig/mt7981-viettel-nr3053.config ] && cp defconfig/mt7981-viettel-nr3053.config .config || cp .config .config
+          make defconfig
+
+      - name: Tải trước các gói nguồn (Download dl)
+        run: |
+          make download -j8
+          find dl -size -1024c -exec ls -l {} \;
+          find dl -size -1024c -exec rm -f {} \;
+
+      - name: Biên dịch ROM Firmware
+        run: |
+          make -j$(nproc) || make -j1 V=s
+          echo "BUILD_DATE=$(date +'%Y.%m.%d-%H%M')" >> $GITHUB_ENV
+
+      - name: Chuẩn bị file firmware xuất ra
+        id: organize
+        run: |
+          cd bin/targets/mediatek/filogic
+          rm -rf packages
+          echo "FIRMWARE=$PWD" >> $GITHUB_ENV
+          echo "status=success" >> $GITHUB_OUTPUT
+
+      - name: Upload Artifacts lên GitHub
+        uses: actions/upload-artifact@v4
+        if: steps.organize.outputs.status == 'success'
+        with:
+          name: Viettel-NR3053-Firmware-${{ env.BUILD_DATE }}
+          path: ${{ env.FIRMWARE }}/*
+
+      - name: Tạo GitHub Release và đính kèm Firmware
+        uses: softprops/action-gh-release@v2
+        if: steps.organize.outputs.status == 'success' && github.event.inputs.release == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: Viettel-NR3053-${{ env.BUILD_DATE }}
+          name: Viettel NR3053 ImmortalWrt Firmware (${{ env.BUILD_DATE }})
+          body: |
+            ## Bản phát hành Firmware ImmortalWrt 24.10 cho Viettel NR3053
+            - **SoC**: MediaTek MT7981B (Cortex-A53 dual-core)
+            - **Switch**: MT7531 (lan1, lan2, lan3, wan)
+            - **WiFi**: MT7975N
+            - **Flash**: SPI-NAND 128MB (UBI)
+            - **Fixes**:
+              - Đã khắc phục lỗi bootloop / reboot liên tục (`root=/dev/fit0 rootwait`).
+              - Đã hỗ trợ nâng cấp trực tiếp qua LuCI (`fit_do_upgrade`).
+              - Đèn trạng thái chạy màu xanh (`status_green`).
+            - **File tải về**:
+              - `*squashfs-sysupgrade.itb`: Dùng để up trực tiếp từ web LuCI hoặc U-Boot.
+              - `*initramfs-recovery.itb`: Dùng để cứu hộ khôi phục qua U-Boot tftp/fit.
+          files: |
+            ${{ env.FIRMWARE }}/*sysupgrade.itb
+            ${{ env.FIRMWARE }}/*recovery.itb
+            ${{ env.FIRMWARE }}/*.manifest
+            ${{ env.FIRMWARE }}/sha256sums
