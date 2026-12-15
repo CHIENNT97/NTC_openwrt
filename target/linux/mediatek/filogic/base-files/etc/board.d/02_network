@@ -172,6 +172,7 @@ mediatek_setup_interfaces()
 	wirelesstag,zx7981pg)
 		ucidef_set_interfaces_lan_wan "lan1 lan2" wan
 		;;
+	Quantum,5G,CPE,v3|\
 	5g,cpe,V2)
 		ucidef_set_interfaces_lan_wan "lan2 lan3" wan
 		;;
