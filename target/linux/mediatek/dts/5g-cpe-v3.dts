@@ -12,7 +12,7 @@
 
 / {
 	model = "Quantum 5G CPE v3";
-	compatible = "cmcc,rax3000m-stock", "mediatek,mt7981";
+	compatible = "Quantum,5G,CPE,v3", "mediatek,mt7981";
 
 	aliases {
 		serial0 = &uart0;
