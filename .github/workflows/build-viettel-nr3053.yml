@@ -39,6 +39,22 @@ jobs:
             python3-docutils qemu-utils rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl \
             unzip vim wget xmlto xxd zlib1g-dev u-boot-tools
 
+      - name: Cấp quyền thực thi cho các app ngoài trong package/
+        run: |
+          find package -type f \( \
+            -path "*/root/etc/init.d/*" -o \
+            -path "*/root/etc/uci-defaults/*" -o \
+            -path "*/root/etc/hotplug.d/*/*" -o \
+            -path "*/root/usr/bin/*" -o \
+            -path "*/root/usr/sbin/*" -o \
+            -path "*/root/usr/libexec/rpcd/*" -o \
+            -path "*/files/etc/init.d/*" -o \
+            -path "*/files/etc/uci-defaults/*" -o \
+            -path "*/files/usr/bin/*" -o \
+            -path "*/files/usr/sbin/*" -o \
+            -name "*.sh" \
+          \) -exec chmod +x {} + -exec sed -i 's/\r$//' {} +
+
       - name: Cập nhật & cài đặt Feeds
         run: |
           ./scripts/feeds update -a
