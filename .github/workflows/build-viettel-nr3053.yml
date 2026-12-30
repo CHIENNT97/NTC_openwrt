@@ -59,6 +59,10 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          if [ -f feeds/packages/lang/perl/Makefile ] && ! grep -q "PERL5LIB=" feeds/packages/lang/perl/Makefile; then
+            sed -i 's|^\t+\$(MAKE) \$(PKG_JOBS) -C \$(PKG_BUILD_DIR)|\t+PERL5LIB="$(HOST_PERL_PREFIX)/lib/perl5/$(PKG_VERSION):$(HOST_PERL_PREFIX)/lib/perl5/$(PKG_VERSION)/x86_64-linux" $(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR)|' feeds/packages/lang/perl/Makefile
+            sed -i '/^define Build\/Compile/i MAKE_VARS += PERL5LIB="$(HOST_PERL_PREFIX)/lib/perl5/$(PKG_VERSION):$(HOST_PERL_PREFIX)/lib/perl5/$(PKG_VERSION)/x86_64-linux"\n' feeds/packages/lang/perl/Makefile
+          fi
 
       - name: Áp dụng file .config
         run: |
