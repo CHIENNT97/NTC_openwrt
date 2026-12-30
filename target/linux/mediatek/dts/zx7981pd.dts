@@ -11,8 +11,8 @@
 #include "mt7981.dtsi"
 
 / {
-	model = "5G CPE By NTC";
-	compatible = "cmcc,rax3000m-stock", "mediatek,mt7981";
+	model = "ZX7981PD";
+	compatible = "ZX7981PD", "mediatek,mt7981";
 
 	aliases {
 		serial0 = &uart0;

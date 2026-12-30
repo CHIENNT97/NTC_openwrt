@@ -2855,9 +2855,9 @@ endif
 endef
 TARGET_DEVICES += wirelesstag_zx7981pd-ubootmod
 
-define Device/5g_cpe_V1
-  DEVICE_VENDOR := 5G_CPE
-  DEVICE_MODEL := V1
+define Device/ZX7981PD
+  DEVICE_VENDOR := ZX
+  DEVICE_MODEL := ZX7981PD
   DEVICE_VARIANT := (MTK layout)
   DEVICE_DTS := zx7981pd
   DEVICE_DTS_DIR := ../dts
@@ -2869,7 +2869,7 @@ define Device/5g_cpe_V1
   IMAGE/factory.bin := append-ubi | check-size $$$$(IMAGE_SIZE)
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
 endef
-TARGET_DEVICES += 5g_cpe_v1
+TARGET_DEVICES += ZX7981PD
 
 define Device/5g_cpe_V2
   DEVICE_VENDOR := 5G_CPE
